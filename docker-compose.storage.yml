@@ -1,16 +1,14 @@
 services:
   owncloud:
+    user: "root"
     image: ${OWNCLOUD_IMAGE:-owncloud-custom:latest}
     pull_policy: never
     restart: unless-stopped
     ports:
       - ${OWNCLOUD_PORT:-8888}:8888
     volumes:
-      - owncloud_config:/mnt/data
-      - owncloud_data:/mnt/data/files
+      - owncloud_data:/mnt/data
 
 volumes:
-  owncloud_config:
-    driver: local
   owncloud_data:
     driver: local
