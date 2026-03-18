@@ -1,0 +1,22 @@
+services:
+  uptime-kuma:
+    image: ${UPTIME_KUMA_IMAGE:-uptime-kuma-custom:1}
+    pull_policy: never
+    restart: unless-stopped
+    ports:
+      - ${UPTIME_KUMA_PORT:-3001}:3001
+    volumes:
+      - uptime_kuma:/app/data
+
+  whats-up-docker:
+    image: ${WUD_IMAGE:-wud-custom:latest}
+    pull_policy: never
+    restart: unless-stopped
+    ports:
+      - ${WUD_PORT:-3000}:3000
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+
+volumes:
+  uptime_kuma:
+    driver: local

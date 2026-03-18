@@ -1,0 +1,9 @@
+FROM fmartinou/whats-up-docker:latest
+
+USER root
+
+COPY MITRE_BA_ROOT.crt /usr/local/share/ca-certificates/corp-root-ca.crt
+
+RUN apk add --no-cache ca-certificates
+RUN update-ca-certificates
+

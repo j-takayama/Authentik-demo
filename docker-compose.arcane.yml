@@ -1,0 +1,24 @@
+services:
+  arcane:
+    image: ${ARCANE_IMAGE:-arcane-custom:latest}
+    pull_policy: never
+    container_name: arcane
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      - ${ARCANE_PORT:-3552}:3552
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - arcane_data:/app/data
+      - ${PROJECTS_PATH:-./projects}:/app/data/projects
+    environment:
+      - APP_URL=${ARCANE_URL:-http://localhost:3552}
+      - PUID=${PUID:-1000}
+      - PGID=${PGID:-1000}
+      - ENCRYPTION_KEY=${ARCANE_ENCRYPTION_KEY:?encryption key required }
+      - JWT_SECRET=${ARCANE_JWT_SECRET_KEY:?jwt secret required}
+
+volumes:
+  arcane_data:
+    driver: local

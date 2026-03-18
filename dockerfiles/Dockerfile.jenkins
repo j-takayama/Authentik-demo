@@ -1,0 +1,16 @@
+FROM jenkins/jenkins:lts
+
+USER root
+
+COPY MITRE_BA_ROOT.crt /usr/local/share/ca-certificates/corp-root-ca.crt
+
+RUN apt-get update && apt-get install -y ca-certificates openssl curl git \
+ && update-ca-certificates \
+ && keytool -importcert -noprompt -trustcacerts \
+      -alias corp-root-ca \
+      -file /usr/local/share/ca-certificates/corp-root-ca.crt \
+      -keystore "$JAVA_HOME/lib/security/cacerts" \
+      -storepass changeit \
+ && rm -rf /var/lib/apt/lists/*
+
+USER jenkins
