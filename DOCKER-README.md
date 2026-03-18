@@ -1,83 +1,157 @@
-# Docker Compose Services for Authentik Class
+# Authentik Docker Workspace
 
-Your services have been organized into separate compose files with custom images that include the MITRE BA root certificate.
+This repository runs a multi-service local stack with custom local images that include your MITRE's root certificate.
 
-## Quick Start
+## One Command Setup
 
-To get everything up and running, simply execute:
+From the project root, run:
 
 ```bash
 ./build-images.sh
 ```
 
-This script will:
-1. Build all custom Docker images with the MITRE certificate
-2. Start all services with docker-compose
+This command will:
+1. Generate secrets and image variables into `.env`
+2. Build all local custom images from `dockerfiles/`
+3. Start the full stack with Docker Compose
 
-That's it! All services will be running with the MITRE root certificate properly installed.
+**Note this might take a while to run before all images are up**
 
-## Files Structure
+## Full File Documentation
 
-- **docker-compose.yml** - Main file that includes all services
-- **docker-compose.authentik.yml** - Authentik authentication services (PostgreSQL, Server, Worker)
-- **docker-compose.storage.yml** - Storage services (ownCloud)
-- **docker-compose.ci-cd.yml** - CI/CD services (Jenkins)
-- **docker-compose.monitoring.yml** - Monitoring services (Uptime Kuma, What's Up Docker)
-- **docker-compose.arcane.yml** - Docker management UI (Arcane)
-- **dockerfiles/** - Custom Dockerfiles with MITRE certificate
+### Root Files
 
-## Environment Variables
+- **`docker-compose.yml`**
+	- Main entrypoint compose file
+	- Uses `include:` to load all stack files
 
-Environment variables including secrets are automatically generated and stored in:
-- `.env` - For Docker Compose
-- `.env.fish` - For fish shell (source with: `source .env.fish`)
-- `.env.bash` - For bash/zsh (source with: `source .env.bash`)
+- **`docker-compose.authentik.yml`**
+	- Authentik identity stack:
+		- `postgresql`
+		- `server`
+		- `worker`
+	- Uses `.env` for credentials
+	- Uses local-only images (`pull_policy: never`)
 
-## Manual Usage (if needed)
+- **`docker-compose.storage.yml`**
+	- ownCloud service
+	- Uses named volume `owncloud_data` mounted at `/mnt/data`
+	- Uses local-only image (`pull_policy: never`)
 
-### Start all services:
-```bash
-docker-compose up -d
-```
+- **`docker-compose.ci-cd.yml`**
+	- Jenkins service
+	- Uses named volume `jenkins_home`
+	- Uses local-only image (`pull_policy: never`)
 
-### Start specific service groups:
-```bash
-# Only Authentik
-docker-compose -f docker-compose.authentik.yml up -d
+- **`docker-compose.monitoring.yml`**
+	- Monitoring services:
+		- Uptime Kuma
+		- What's Up Docker
+	- Uses local-only images (`pull_policy: never`)
 
-# Only monitoring
-docker-compose -f docker-compose.monitoring.yml up -d
+- **`docker-compose.arcane.yml`**
+	- Arcane service
+	- Uses `.env` secrets for encryption and JWT
+	- Uses named volume `arcane_data`
+	- Uses local-only image (`pull_policy: never`)
 
-# Authentik + monitoring
-docker-compose -f docker-compose.authentik.yml -f docker-compose.monitoring.yml up -d
-```
+- **`build-images.sh`**
+	- Primary automation script
+	- Runs `./keys.sh`
+	- Builds all custom images with the MITRE certificate
+	- Starts all services with `docker compose up -d`
 
-### Stop all services:
-```bash
-docker-compose down
-```
+- **`keys.sh`**
+	- Generates random secrets:
+		- `PG_PASS`
+		- `AUTHENTIK_SECRET_KEY`
+		- `ARCANE_ENCRYPTION_KEY`
+		- `ARCANE_JWT_SECRET_KEY`
+	- Writes `.env` with secrets and custom image variables
 
-### View logs:
-```bash
-docker-compose logs -f [service_name]
-```
+- **`.env`**
+	- Runtime environment for Docker Compose
+	- Generated/overwritten by `keys.sh`
+	- Includes image names/tags and service secrets
 
-### Rebuild images after certificate update:
+- **`MITRE_BA_ROOT.crt`**
+	- Corporate root CA certificate
+	- Copied into all custom images during build
+
+- **`DOCKER-README.md`**
+	- Operational quick guide for compose usage
+
+- **`.gitignore`**
+	- Git ignore rules
+
+### Directories
+
+- **`dockerfiles/`**
+	- Custom Dockerfiles for each service image
+	- Each Dockerfile adds certificate trust and required tools
+
+- **`certs/`**
+	- TLS or service certificate assets used by stack services
+
+- **`custom-templates/`**
+	- Authentik custom template overrides
+
+- **`data/`**
+	- Authentik data bind mount (`./data:/data`)
+
+- **`projects/`**
+	- Host project directory mounted into Arcane
+
+- **`.git/`**
+	- Git repository metadata
+
+### dockerfiles Directory Contents
+
+- **`dockerfiles/Dockerfile.authentik`**
+	- Custom Authentik image
+- **`dockerfiles/Dockerfile.postgres`**
+	- Custom PostgreSQL image
+- **`dockerfiles/Dockerfile.jenkins`**
+	- Custom Jenkins image (includes Java keystore import)
+- **`dockerfiles/Dockerfile.arcane`**
+	- Custom Arcane image
+- **`dockerfiles/Dockerfile.owncloud`**
+	- Custom ownCloud image
+- **`dockerfiles/Dockerfile.uptime-kuma`**
+	- Custom Uptime Kuma image
+- **`dockerfiles/Dockerfile.wud`**
+	- Custom What's Up Docker image
+- **`dockerfiles/README.md`**
+	- Detailed custom image build notes
+
+## How to Operate
+
+### Start or rebuild everything
+
 ```bash
 ./build-images.sh
 ```
 
-## Port Mappings
+### Stop everything
 
-- **Authentik**: 9000 (HTTP), 9443 (HTTPS)
-- **ownCloud**: 8888
-- **Jenkins**: 8081 (UI), 50000 (agents)
-- **Uptime Kuma**: 3001
-- **What's Up Docker**: 3000
-- **Arcane**: 3552
+```bash
+docker compose down
+```
 
-All ports can be customized via environment variables in your `.env` file.
+### Check service status
 
-## Custom Images with MITRE Certificate
+```bash
+docker compose ps
+```
 
-All Docker images have been customized to include the MITRE BA root certificate. The images are built locally and will not pull from upstream registries. See [dockerfiles/README.md](dockerfiles/README.md) for technical details.
+### Tail logs
+
+```bash
+docker compose logs -f
+```
+
+## Notes
+
+- All services are configured to use local images only (`pull_policy: never`).
+- If an image tag is missing locally, compose will fail until you run `./build-images.sh`.
+- Re-run `./build-images.sh` after any certificate or Dockerfile change.
