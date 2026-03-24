@@ -15,7 +15,7 @@ This command will:
 2. Build all local custom images from `dockerfiles/`
 3. Start the full stack with Docker Compose
 
-**Note this might take a while to run before all images are up**
+**Note:** This can take a while before all images are built and services are healthy.
 
 ## Full File Documentation
 

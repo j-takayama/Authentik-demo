@@ -1,4 +1,4 @@
-# How to Set Up Authentik
+# How to Set Up Authentik (completed)
 
 This guide covers the first-time setup for a local Authentik instance.
 

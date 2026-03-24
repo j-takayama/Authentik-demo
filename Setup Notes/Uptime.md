@@ -1,12 +1,12 @@
-# Integrating Uptime Kuma with Authentik
+# Integrating Uptime Kuma with Authentik (completed)
 
-This guide explains how to protect Uptime Kuma with Authentik using an Authentik proxy outpost in front of Uptime Kuma.
+This guide explains how to protect Uptime Kuma with Authentik using a proxy outpost.
 
-Uptime Kuma does not provide native OIDC login for the web UI in the same way as many other apps, so the common pattern is:
+Uptime Kuma does not provide native OIDC login for the dashboard in the same way as many other applications. The recommended pattern is:
 
-- Keep Uptime Kuma behind a reverse proxy.
-- Use Authentik outpost auth on the proxy route.
-- Let Authentik handle access to the dashboard.
+- Put Uptime Kuma behind a reverse proxy.
+- Protect that route with Authentik proxy outpost authentication.
+- Let Authentik handle sign-in before users reach the Uptime Kuma UI.
 
 ## 1. Prerequisites
 
@@ -15,106 +15,64 @@ Uptime Kuma does not provide native OIDC login for the web UI in the same way as
 - A reverse proxy is available (Nginx, Nginx Proxy Manager, or Traefik).
 - You have admin access to Authentik and Uptime Kuma.
 
-In this repository, Uptime Kuma is defined in [docker-compose.monitoring.yml](docker-compose.monitoring.yml#L1) and exposed on host port 3001 by default.
+In this repository, Uptime Kuma is defined in [docker-compose.monitoring.yml](docker-compose.monitoring.yml#L1) and exposed on host port `3001` by default.
 
-## 2. Create an Authentik Application for Uptime Kuma
+## 2. Create a Proxy Provider in Authentik
 
-In Authentik admin:
+In the Authentik admin UI:
 
-1. Go to Applications.
-2. Create a new application for Uptime Kuma.
+1. Go to **Providers**.
+2. Create a **Proxy Provider**.
 3. Suggested values:
-   - Name: Uptime Kuma
-   - Slug: uptime-kuma
-   - Launch URL: https://uptime.example.com/dashboard
+   - Name: `uptime-kuma-proxy`
+   - External host: `https://uptime.example.com`
+   - Internal host: `http://uptime-kuma:3001` (or your internal service URL)
+4. Save the provider.
 
-Attach appropriate policies/groups to limit who can access the app.
+## 3. Create an Application and Assign Access
 
-## 3. Add Uptime Kuma to an Authentik Proxy Outpost
+1. Go to **Applications**.
+2. Create a new application.
+3. Suggested values:
+   - Name: `Uptime Kuma`
+   - Slug: `uptime-kuma`
+   - Provider: select the proxy provider from step 2
+   - Launch URL: `https://uptime.example.com/dashboard`
+4. Attach policies or group bindings to control who can access it.
 
-In Authentik admin:
+## 4. Configure the Reverse Proxy for the Outpost
 
-1. Go to Outposts.
-2. Create or edit a proxy outpost.
-3. Add the Uptime Kuma application to the outpost.
-4. Ensure outpost endpoint routes are exposed through your reverse proxy at:
+Configure your reverse proxy to:
 
-```text
-/outpost.goauthentik.io/
-```
+1. Route `https://uptime.example.com` to Uptime Kuma.
+2. Route `/outpost.goauthentik.io` to your Authentik outpost endpoint.
+3. Add Authentik forward-auth directives (or middleware) to the Uptime Kuma route.
 
-The outpost must be reachable by the reverse proxy.
-
-## 4. Configure Reverse Proxy Protection
-
-Protect the Uptime Kuma route with Authentik auth_request middleware and forward outpost routes.
-
-Minimal Nginx-style example:
-
-```nginx
-upstream uptime_kuma {
-    server 127.0.0.1:3001;
-}
-
-upstream authentik_outpost {
-    server 127.0.0.1:9000;
-}
-
-server {
-    listen 443 ssl;
-    server_name uptime.example.com;
-
-    location / {
-        auth_request /outpost.goauthentik.io/auth/nginx;
-        error_page 401 = @goauthentik_proxy_signin;
-
-        auth_request_set $auth_cookie $upstream_http_set_cookie;
-        add_header Set-Cookie $auth_cookie;
-
-        proxy_pass http://uptime_kuma;
-        proxy_set_header Host $host;
-        proxy_set_header X-Forwarded-Proto $scheme;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-    }
-
-    location /outpost.goauthentik.io {
-        proxy_pass http://authentik_outpost/outpost.goauthentik.io;
-        proxy_set_header Host $host;
-        proxy_set_header X-Original-URL $scheme://$http_host$request_uri;
-        auth_request_set $auth_cookie $upstream_http_set_cookie;
-        add_header Set-Cookie $auth_cookie;
-    }
-
-    location @goauthentik_proxy_signin {
-        internal;
-        return 302 /outpost.goauthentik.io/start?rd=$request_uri;
-    }
-}
-```
-
-Adjust hostnames and upstream addresses to your environment.
+If you use Nginx Proxy Manager or Traefik, use their Authentik integration pattern for forward auth and outpost path routing.
 
 ## 5. Uptime Kuma Authentication Setting
 
-When Authentik is enforcing auth at the proxy layer, avoid conflicting login paths in Uptime Kuma.
+When Authentik is enforcing access at the proxy layer, avoid conflicting login behavior in Uptime Kuma.
 
-- In some setups, disabling local UI auth is used.
-- In other setups, keep local auth as a fallback admin path.
+- Keep local auth enabled as an emergency admin fallback, or
+- disable local auth only if your operational process supports that.
 
 Choose one approach intentionally to avoid lockout.
 
 ## 6. Validate the Integration
 
-1. Open your Uptime Kuma public URL.
+1. Open your public Uptime Kuma URL.
 2. Confirm redirect to Authentik login.
-3. Sign in with Authentik.
-4. Confirm redirect back to Uptime Kuma dashboard.
+3. Sign in with an allowed Authentik user.
+4. Confirm redirect back to the Uptime Kuma dashboard.
+5. Verify blocked users are denied access.
 
 ## 7. Troubleshooting
 
-- Looping redirects: confirm outpost route forwarding and host headers.
-- 401/403 from proxy: verify app-to-outpost assignment and policy bindings.
-- 404 on outpost path: ensure /outpost.goauthentik.io is routed to outpost.
-- Cookie/session issues: verify HTTPS and consistent domain names.
+- Redirect loop: verify forward-auth headers and external host values in the Authentik provider.
+- `401` or `403` from proxy: verify application policy bindings and group membership.
+- `404` on `/outpost.goauthentik.io`: verify that path is routed to the Authentik outpost.
+- Session/cookie problems: verify HTTPS and consistent domain names.
+- Unexpected bypass: ensure all Uptime Kuma routes are protected by the same auth middleware.
 
-This completes a basic Uptime Kuma + Authentik proxy-outpost integration setup.
+This completes a basic Uptime Kuma and Authentik proxy-outpost integration.

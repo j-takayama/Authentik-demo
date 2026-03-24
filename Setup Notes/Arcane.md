@@ -1,4 +1,4 @@
-# Integrating Arcane with Authentik
+# Integrating Arcane with Authentik (completed)
 
 This guide shows how to configure Authentik as the OpenID Connect provider for Arcane.
 
@@ -31,18 +31,19 @@ return {
 }
 ```
 
-4. Save.
+4. Finish.
 
 ## 3. Create Authentik Provider and Application
 
 1. Go to Applications.
-2. Create an OAuth2/OpenID Provider and then an Application, or use Create with Provider.
+2. Create a provider and application (or use Create with Provider).
 3. Suggested values:
-  - Application name: Arcane
-  - Application slug: arcane
-  - Provider name: arcane
-  - Client type: Confidential
-  - Scopes: openid, profile, email
+   - Application name: Arcane
+   - Application slug: arcane
+   - Provider type: OAuth2/OpenID Connect
+   - Provider name: arcane
+   - Client type: Confidential
+   - Advanced protocol settings -> Scopes: openid, profile, email
 4. Add the redirect URI that Arcane expects, for example:
 
 ```text
@@ -70,8 +71,10 @@ services:
       - OIDC_CLIENT_ID=your_client_id
       - OIDC_CLIENT_SECRET=your_client_secret
       - OIDC_ISSUER_URL=https://auth.example.com/application/o/arcane/
-      - OIDC_SCOPES=openid email profile
+      - OIDC_SCOPES=openid email profile groups
       - OIDC_MERGE_ACCOUNTS=true
+      - OIDC_ADMIN_CLAIM=groups
+      - OIDC_ADMIN_VALUE=admins
 ```
 
 Keep your existing required secrets in place:

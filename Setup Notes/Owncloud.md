@@ -1,4 +1,4 @@
-# Integrating ownCloud with Authentik
+# Integrating ownCloud with Authentik (completed)
 
 This guide shows how to configure Authentik as the OpenID Connect provider for ownCloud.
 

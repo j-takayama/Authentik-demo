@@ -1,4 +1,4 @@
-# Integrating What's Up Docker with Authentik
+# Integrating What's Up Docker with Authentik (completed)
 
 This guide shows how to protect What's Up Docker (WUD) with Authentik using OpenID Connect (OIDC).
 
@@ -54,11 +54,11 @@ Add OIDC settings to the `whats-up-docker` service in [docker-compose.monitoring
 services:
   whats-up-docker:
     environment:
-      WUD_AUTH_OIDC_ENABLED: "true"
-      WUD_AUTH_OIDC_CONFIGURATION_URL: "https://auth.example.com/application/o/wud/.well-known/openid-configuration"
-      WUD_AUTH_OIDC_CLIENT_ID: "your_client_id"
-      WUD_AUTH_OIDC_CLIENT_SECRET: "your_client_secret"
-      WUD_AUTH_OIDC_REDIRECT_URI: "http://localhost:3000/oidc/callback"
+      - WUD_TRIGGER_SMTP_GMAIL_TLS_ENABLED=true
+      - WUD_AUTH_OIDC_AUTHENTIK_CLIENTID=
+      - WUD_AUTH_OIDC_AUTHENTIK_CLIENTSECRET=
+      - WUD_AUTH_OIDC_AUTHENTIK_DISCOVERY=https://auth.example.com/application/o/wud/.well-known/openid-configuration
+      - WUD_AUTH_OIDC_AUTHENTIK_REDIRECT=true
 ```
 
 For a public HTTPS endpoint, use:
@@ -77,7 +77,7 @@ WUD_AUTH_OIDC_REDIRECT_URI=https://wud.example.com/oidc/callback
 ## 6. Troubleshooting
 
 - Redirect mismatch: Make sure the callback URL in Authentik exactly matches `WUD_AUTH_OIDC_REDIRECT_URI`.
-- Login loop: Verify `WUD_AUTH_OIDC_CONFIGURATION_URL` and that Authentik is reachable from the WUD container.
+- Login loop: Verify `WUD_AUTH_OIDC_AUTHENTIK_DISCOVERY` and that Authentik is reachable from the WUD container.
 - Missing claims: Ensure the provider includes `openid`, `profile`, and `email` scopes.
 
 This completes a basic Authentik + WUD OIDC integration.

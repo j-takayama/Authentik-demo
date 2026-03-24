@@ -1,6 +1,6 @@
 # Main compose file - includes all service stacks
-# Run with: docker-compose up -d
-# Or selectively: docker-compose -f docker-compose.yml -f docker-compose.authentik.yml up -d
+# Run with: docker compose up -d
+# Or selectively: docker compose -f docker-compose.yml -f docker-compose.authentik.yml up -d
 
 include:
   - docker-compose.authentik.yml
