@@ -1,4 +1,4 @@
-FROM fmartinou/whats-up-docker:latest
+FROM  ghcr.io/getwud/wud:latest
 
 USER root
 

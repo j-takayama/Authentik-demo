@@ -1,4 +1,4 @@
-FROM owncloud/server:latest
+FROM owncloud/server:10.16.0
 
 USER root
 

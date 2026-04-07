@@ -16,6 +16,11 @@ services:
       - ${WUD_PORT:-3000}:3000
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
+    environment:
+      - WUD_AUTH_OIDC_AUTHENTIK_CLIENTID=wbsBWaKDmPmCt1uDQElP6ewq7fzGZ0kKdqoAFcEc
+      - WUD_AUTH_OIDC_AUTHENTIK_CLIENTSECRET=RN2nBWpICfglcKvcaUOEG7iKiyTHYSDMUxnI8w1rdGh2EpNXnNacs2Ire7QrrFZEMWtaFWkVWZqXaDFCJtuVnoXnXC7oBPhFsildrhwUHtSHFdvsOSdwje78EghqiEg0
+      - WUD_AUTH_OIDC_AUTHENTIK_DISCOVERY=http://localhost:9000/application/o/wud/.well-known/openid-configuration
+      - WUD_AUTH_OIDC_AUTHENTIK_REDIRECT=true
 
 volumes:
   uptime_kuma:
