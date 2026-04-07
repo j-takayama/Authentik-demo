@@ -17,9 +17,9 @@ services:
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
     environment:
-      - WUD_AUTH_OIDC_AUTHENTIK_CLIENTID=wbsBWaKDmPmCt1uDQElP6ewq7fzGZ0kKdqoAFcEc
-      - WUD_AUTH_OIDC_AUTHENTIK_CLIENTSECRET=RN2nBWpICfglcKvcaUOEG7iKiyTHYSDMUxnI8w1rdGh2EpNXnNacs2Ire7QrrFZEMWtaFWkVWZqXaDFCJtuVnoXnXC7oBPhFsildrhwUHtSHFdvsOSdwje78EghqiEg0
-      - WUD_AUTH_OIDC_AUTHENTIK_DISCOVERY=http://localhost:9000/application/o/wud/.well-known/openid-configuration
+      - WUD_AUTH_OIDC_AUTHENTIK_CLIENTID=6MBpeMraO5QM2ylEdHMZA4UogOL3d9KWMDylS7Gh
+      - WUD_AUTH_OIDC_AUTHENTIK_CLIENTSECRET=qkB8aEfNV8OvILuyAa35S24wykmJTU4Z0XsJHooroK5c8rhx06KpDMqaguSz7W8oL3g84FIISSOjYvRiRayh5yhyFbPnqbkJxppX2vIuEGpY81p6CYLMxDFJCKUegltW
+      - WUD_AUTH_OIDC_AUTHENTIK_DISCOVERY=http://localhost:9000/application/o/wud/
       - WUD_AUTH_OIDC_AUTHENTIK_REDIRECT=true
 
 volumes:

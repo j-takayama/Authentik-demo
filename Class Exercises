@@ -1,0 +1,79 @@
+# Class Exercises
+
+## Initial Setup
+
+1. Navigate to http://localhost:9000/if/flow/initial-setup/
+   - Use admin@admin.com
+   - You will need a complex password: `Password1234$$$`
+   - If you logout, the userid is `akadmin`
+
+## To Setup WUD (What's Up Docker)
+
+1. Create new application for WUD in Authentik
+   - Application Name: `wud`
+   - Slug: `wud`
+   - Click **Next**
+   - Select **OAuth2/OpenID Provider**
+   - Click **Next**
+   - Flow: `explicit`
+   - Redirect URL:
+     - Mode: **strict**
+     - Redirect URL: `http://localhost:3000/auth/oidc/wb/cb`
+   - **Write down the credentials:**
+     - Client ID: `6MBpeMraO5QM2ylEdHMZA4UogOL3d9KWMDylS7Gh`
+     - Client Secret: `qkB8aEfNV8OvILuyAa35S24wykmJTU4Z0XsJHooroK5c8rhx06KpDMqaguSz7W8oL3g84FIISSOjYvRiRayh5yhyFbPnqbkJxppX2vIuEGpY81p6CYLMxDFJCKUegltW`
+   - Click **Next**
+        - If you don't bind any everyone who can login can get to this
+   - Click **Next**
+   - Click **Submit**
+
+2. Add the following to `docker-compose.monitoring.yml`
+   - Under the `whats-up-docker` service, add:
+     ```yaml
+     environment:
+       - WUD_AUTH_OIDC_AUTHENTIK_CLIENTID=6MBpeMraO5QM2ylEdHMZA4UogOL3d9KWMDylS7Gh
+       - WUD_AUTH_OIDC_AUTHENTIK_CLIENTSECRET=qkB8aEfNV8OvILuyAa35S24wykmJTU4Z0XsJHooroK5c8rhx06KpDMqaguSz7W8oL3g84FIISSOjYvRiRayh5yhyFbPnqbkJxppX2vIuEGpY81p6CYLMxDFJCKUegltW
+       - WUD_AUTH_OIDC_AUTHENTIK_DISCOVERY=https://localhost:9000/application/o/wud/.well-known/openid-configuration
+       - WUD_AUTH_OIDC_AUTHENTIK_REDIRECT=true
+     ```
+
+3. Rebuild WUD
+   - Run: `docker compose -f docker-compose.monitoring.yml up -d`
+
+## To Setup Arcane
+
+1. Create new application for arcane in Authentik
+    - application
+        -create with provider
+   - Application Name: `arcane`
+   - Slug: `arcane`
+   - Click **Next**
+   - Select **OAuth2/OpenID Provider**
+   - Click **Next**
+   - Flow: `explicit`
+   - Redirect URL:
+     - Mode: **strict**
+     - URL: `http://localhost:3552/auth/oidc/wb/cb`
+   - **Write down the credentials:**
+     - Client ID: `Davi2P0gqn83sMu9NqkFMZliMlrFVVKZC5DDL6aT`
+     - Client Secret: `deDGe6wqOIoVkFYnu5ryIZ2ba9XeT3ycJqVtjT429mKTlypfjK3H8GysAlldPhNg5avTb6ieg2qgiJmShxlOdNiR5qx35zS9V1VKNp5KmYqDqQwNijc58YdNgyLQe8CK`
+   - Click **Next**
+            - If you don't bind any everyone who can login can get to this
+   - Click **Next**
+   - Click **Submit**
+
+
+   . Add the following to `docker-compose.arcane.yml`
+   - Under the `arcane` service, under enviroment add:
+     ```yaml
+    - OIDC_ENABLED=true
+    - OIDC_CLIENT_ID=Davi2P0gqn83sMu9NqkFMZliMlrFVVKZC5DDL6aT
+    - OIDC_CLIENT_SECRET=deDGe6wqOIoVkFYnu5ryIZ2ba9XeT3ycJqVtjT429mKTlypfjK3H8GysAlldPhNg5avTb6ieg2qgiJmShxlOdNiR5qx35zS9V1VKNp5KmYqDqQwNijc58YdNgyLQe8CK
+    - OIDC_ISSUER_URL=http://localhost:9000/application/o/arcane
+    - OIDC_MERGE_ACCOUNTS=true # Match first SSO login to existing account by email
+    - OIDC_SCOPES="openid email profile"
+     ```
+
+
+3. Rebuild Arcane
+   - Run: `docker compose -f docker-compose.arcane.yml up -d`

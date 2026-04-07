@@ -18,6 +18,12 @@ services:
       - PGID=${PGID:-1000}
       - ENCRYPTION_KEY=${ARCANE_ENCRYPTION_KEY:?encryption key required }
       - JWT_SECRET=${ARCANE_JWT_SECRET_KEY:?jwt secret required}
+      - OIDC_ENABLED=true
+      - OIDC_CLIENT_ID=Davi2P0gqn83sMu9NqkFMZliMlrFVVKZC5DDL6aT
+      - OIDC_CLIENT_SECRET=deDGe6wqOIoVkFYnu5ryIZ2ba9XeT3ycJqVtjT429mKTlypfjK3H8GysAlldPhNg5avTb6ieg2qgiJmShxlOdNiR5qx35zS9V1VKNp5KmYqDqQwNijc58YdNgyLQe8CK
+      - OIDC_ISSUER_URL=http://localhost:9000/application/o/arcane
+      - OIDC_MERGE_ACCOUNTS=true # Match first SSO login to existing account by email
+      - OIDC_SCOPES="openid email profile"
 
 volumes:
   arcane_data:

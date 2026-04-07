@@ -4,7 +4,12 @@ USER root
 
 COPY MITRE_BA_ROOT.crt /usr/local/share/ca-certificates/corp-root-ca.crt
 
+RUN cat /usr/local/share/ca-certificates/corp-root-ca.crt >> /etc/ssl/certs/ca-certificates.crt
+
+# Now apk can fetch securely
 RUN apk add --no-cache ca-certificates
-RUN update-ca-certificates
+
+# Clean up and finalize
+RUN update-ca-certificates && rm -rf /var/cache/apk/*
 
 USER postgres
