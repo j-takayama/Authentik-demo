@@ -8,6 +8,8 @@ echo "Creating Keys"
 
 ./keys.sh
 
+
+
 echo "Building custom Docker images with MITRE root certificate..."
 
 # Build Authentik server/worker image
