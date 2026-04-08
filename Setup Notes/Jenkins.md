@@ -26,7 +26,7 @@ In Authentik admin:
 
 1. Go to Applications.
 2. Choose "Create with Provider"
-3. Fill in these fields from "Configure the Application"
+3. Fill in these fields on the "Configure the Application" screen
 
    - Suggested values:
      - Application name: Jenkins
