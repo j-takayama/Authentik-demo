@@ -21,6 +21,7 @@ services:
       - WUD_AUTH_OIDC_AUTHENTIK_CLIENTSECRET=qkB8aEfNV8OvILuyAa35S24wykmJTU4Z0XsJHooroK5c8rhx06KpDMqaguSz7W8oL3g84FIISSOjYvRiRayh5yhyFbPnqbkJxppX2vIuEGpY81p6CYLMxDFJCKUegltW
       - WUD_AUTH_OIDC_AUTHENTIK_DISCOVERY=http://localhost:9000/application/o/wud/
       - WUD_AUTH_OIDC_AUTHENTIK_REDIRECT=true
+      - WUD_AUTH_OIDC_REDIRECT_URI=http://localhost:3000/auth/oidc/authentik/cb
 
 volumes:
   uptime_kuma:
