@@ -25,6 +25,7 @@ In the Authentik admin UI:
 2. Create a **Proxy Provider**.
 3. Suggested values:
    - Name: `uptime-kuma-proxy`
+   - Authorization flow: `default-provider-authorization-explicit-consent (Authorize Application)`
    - External host: `https://uptime.example.com`
    - Internal host: `http://uptime-kuma:3001` (or your internal service URL)
 4. Save the provider.
@@ -32,7 +33,7 @@ In the Authentik admin UI:
 ## 3. Create an Application and Assign Access
 
 1. Go to **Applications**.
-2. Create a new application.
+2. Create a new application using **Create**.
 3. Suggested values:
    - Name: `Uptime Kuma`
    - Slug: `uptime-kuma`
